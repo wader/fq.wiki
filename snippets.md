@@ -24,7 +24,7 @@ def toxml: toxml("  ");
 
 ```jq
 # [[pixel, pixel, ...], ...] | tobmp
-# all rows needs to have some amount of pixels
+# all rows needs to have same amount of pixels
 def tobmp:
   def le16: [band(.; 255), band(bsr(.; 8); 255)];
   def le24: [band(.; 255), band(bsr(.; 8); 255), band(bsr(.; 16); 255)];
