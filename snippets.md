@@ -141,6 +141,7 @@ def urldecode:
 
 ```jq
 # converted from https://github.com/FFmpeg/FFmpeg/blob/870bfe16a12bf09dca3a4ae27ef6f81a2de80c40/libavutil/display.c
+# usage: fgrep("matrix_structure") | (parent | mp4_path), mp4_matrix_structure_rotation
 def mp4_matrix_structure_rotation:
   ( .a as $s0
   | .c as $s3
