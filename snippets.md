@@ -81,7 +81,6 @@ def buffer_to_pixels($w):
   );
 ```
 
-Duration conversion
 ```jq
 # "01:09:55.76" -> 4195.76
 # 4195.76 -> "01:09:55.76"
