@@ -1,15 +1,39 @@
 Snippets to put in fq `init.jq` etc.
 
 ```jq
+def _xml_entities:
+  { "<": "&lt;",
+    ">": "&gt;",
+    "&": "&amp;",
+    "\"": "&quot;",
+    "'": "&apos;"
+  };
+
+def xml_entity_encode:
+  def _f($t):
+    gsub(
+      "(?<c>[^\\w ])";
+      "\(.c | . as $c | if $t | has($c) then $t[.] else explode[0] | "&#\(.);" end)"
+    );
+  _f(_xml_entities);
+
+def xml_data_encode:
+  def _f($t):
+    gsub(
+      "(?<c>[<>&\"''])";
+      "\($t[.c])"
+    );
+  _f(_xml_entities);
+
 # ["tag"] -> <tag/>
 # ["tag", {k: v, ...}] -> <tag k="v" .../>
-# ["tag", {k: v, ...}, ["tag", ...]] -> <tag k="v" ...><tag/> ...</tag>
+# ["tag", {k: v, ...}, [["tag", ...], "text", ...]] -> <tag k="v" ...><tag/> text...</tag>
 def toxml($indent; $nl):
   def _f($d):
-    def _attr: to_entries | map("\(.key)=\(.value | tostring | tojson)") | join(" ");
+    def _attr: to_entries | map("\(.key)=\(.value | tostring | xml_entity_encode | tojson)") | join(" ");
     if .[2] then
       ( "\($d)<\(.[0]) \(.[1] | _attr)>"
-      , (.[2][] | _f($d+$indent))
+      , (.[2][] | if type == "array" then _f($d+$indent) else xml_data_encode end)
       , "\($d)</\(.[0])>"
       )
     elif .[1] then "\($d)<\(.[0]) \(.[1] | _attr)/>"
