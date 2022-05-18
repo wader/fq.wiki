@@ -1,5 +1,16 @@
 Snippets to put in fq `init.jq` etc.
 
+# similar to https://github.com/tomnomnom/gron
+```jq
+def gron:
+  ( path(..) as $p
+  | getpath($p) as $v
+  | select($v | scalars)
+  | "\($p | path_to_expr) = \($v | tojson)"
+  | println
+  );
+```
+
 ```jq
 def _xml_entities:
   { "<": "&lt;",
