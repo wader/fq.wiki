@@ -1,7 +1,7 @@
 Snippets to put in fq `init.jq` etc.
 
-# similar to https://github.com/tomnomnom/gron
 ```jq
+# similar to https://github.com/tomnomnom/gron
 def gron:
   ( path(..) as $p
   | getpath($p) as $v
