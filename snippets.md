@@ -2,7 +2,7 @@ Snippets to put in fq `init.jq` etc.
 
 ```jq
 # totar({filename: "a", data: "aaa"}, {filename: "b", data: "bbb"}) | tar
-def totare(g):
+def totar(g):
   def lpad($l; $n): [[range($l-length) | $n], .];
   def rpad($l; $n): [., [range($l-length) | $n]];
   def header($filename; $b):
