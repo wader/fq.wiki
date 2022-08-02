@@ -1,5 +1,25 @@
 Snippets to put in fq `init.jq` etc.
 
+```
+# xml plist to json
+# fq -L . -Rs 'include "dev/plist"; fromplist' file.plist
+def fromplist:
+  def _f:
+    if .[0] == "dict" then
+      ( (.[1,2] | arrays)
+      | chunk(2)
+      | map({key: (.[0] | _f), value: (.[1] | _f)})
+      | from_entries
+      )
+    elif .[0] == "array" then
+      (.[1,2] | arrays) | map(_f)
+    elif .[0] == "true" then true
+    elif .[0] == "false" then false
+    else .[1]."#text"
+    end;
+  fromxml({array: true}) | .[2][0] | _f;
+```
+
 ```jq
 # totar({filename: "a", data: "aaa"}, {filename: "b", data: "bbb"}) | tar
 def totar(g):
