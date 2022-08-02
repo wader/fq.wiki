@@ -1,6 +1,6 @@
 Snippets to put in fq `init.jq` etc.
 
-```
+```jq
 # xml plist to json
 # fq -L . -Rs 'include "dev/plist"; fromplist' file.plist
 def fromplist:
