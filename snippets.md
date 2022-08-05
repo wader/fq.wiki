@@ -290,6 +290,7 @@ def mp4_matrix_structure_rotation:
 
 ```jq
 # hack to parse just a box
+# NOTE: in new versions of you can do mp4({force: true}) instead
 # <binary> | mp4_box
 def mp4_box:
   [0, 0, 0, 16, "ftyp", "isom", 0, 0 , 2 , 0, .] | mp4.boxes;
