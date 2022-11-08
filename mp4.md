@@ -1,3 +1,20 @@
+Summary of mp4 tracks for list of mp4 files
+```
+$ fq -n -d mp4 -o decode_samples=false '[inputs | {(input_filename): [grep_by(.type=="trak") | {s: (grep_by(.type=="mdhd") | .duration / .time_scale), comp: (grep_by(.type=="hdlr").component_subtype)}]}] | add' *.mp4
+{
+  "a.mp4": [
+    {
+      "comp": "soun",
+      "s": 2.1
+    },
+    {
+      "comp": "vide",
+      "s": 3.1
+    }
+  ],
+...
+``` 
+
 Manual decode samples for a track assuming it only has one chunk as samples
 ```jq
 nth(0; .. | select(.type=="trak")?) as $trak | first($trak | .. | select(.type=="stco")?).entries[0] as $stco_off | first($trak | .. | select(.type=="stsz")?) as $stsz | (foreach (if $stsz.sample_size != 0 then (range($stsz.entry_count) | $stsz.sample_size) else $stsz.entries[] end) as $sz ([$stco_off,$stco_off]; [.[1], .[1]+$sz]; .)) as $r | tobytesrange[$r[0]:$r[1]] | aac_frame | select(._error)
