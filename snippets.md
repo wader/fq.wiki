@@ -103,9 +103,9 @@ def toduration:
 # similar to https://github.com/tomnomnom/gron
 def gron:
   ( path(..) as $p
-  | getpath($p) as $v
-  | select($v | scalars)
-  | "\($p | path_to_expr) = \($v | tojson)"
+  | getpath($p)
+  | scalars
+  | "\($p | path_to_expr) = \(tojson)"
   | println
   );
 ```
