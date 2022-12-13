@@ -1,5 +1,5 @@
 Put content below in `hmac_sha256.jq` and use like this:
-```
+```sh
 $ fq -n -L . 'include "hmac_sha256"; "the message to hash here" | hmac_sha256("the shared secret key here") | ., tohex, tobase64'
     │00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11│0123456789abcdef01│
 0x00│9a 59 98 4c f1 ac 00 b0 15 89 dd 6b 08 48 23 a5 c0 2d│.Y.L.......k.H#..-│.: raw bits 0x0-0x1f.7 (32)
