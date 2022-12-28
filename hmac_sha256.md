@@ -38,7 +38,7 @@ $ fq -n -L . 'include "hmac_sha256"; "the message to hash here" | hmac_sha256("t
 def hmac_sha256($key):
   def block_size: 64; # internal block size
   def block_sized_key:
-    if length > block_size then tosha256 | explode
+    if length > block_size then to_sha256 | explode
     else . + [range(block_size-length) | 0]
     end;
   def xor($a; $b): [$a, $b] | transpose | map(bxor(.[0];.[1]));
@@ -47,8 +47,8 @@ def hmac_sha256($key):
   | xor($block_sized_key; [range(block_size) | 0x5c ]) as $o_key_pad
   | xor($block_sized_key; [range(block_size) | 0x36 ]) as $i_key_pad
   | [ $o_key_pad
-    , [$i_key_pad, $message] | tosha256
+    , [$i_key_pad, $message] | to_sha256
     ]
-  | tosha256
+  | to_sha256
   );
 ```
