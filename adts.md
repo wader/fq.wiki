@@ -3,6 +3,8 @@ Function to create a ADTS frame, raw AAC frame as input, AAC configuration as $o
 ```jq
 # Usage:
 # dump out samples for first track as aac lc, 44100 stereo:
+# put this snippet in adts_frame.jq
+# then ex:
 # fq -L . 'include "adts_frame"; .tracks[0].samples[] | adts_frame({profile:2, sampling_frequency:4, channel_configuration:2})' file.mp4 > file.adts
 #
 # profile:
