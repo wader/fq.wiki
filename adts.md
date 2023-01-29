@@ -3,7 +3,7 @@ Function to create a ADTS frame, raw AAC frame as input, AAC configuration as $o
 ```jq
 # Usage:
 # dump out samples for first track as aac lc, 44100 stereo:
-# fq -L . 'include "adts_frame"; .tracks[0].samples[] | adts_frame({profile:2, sampling_frequency:4, channel_configuration:2}) | tobytes' file.mp4 > file.adts
+# fq -L . 'include "adts_frame"; .tracks[0].samples[] | adts_frame({profile:2, sampling_frequency:4, channel_configuration:2})' file.mp4 > file.adts
 #
 # profile:
 #   2: aac lc
@@ -49,6 +49,7 @@ def adts_frame($opt):
     , (0 | tobits(2))                          # number_of_rdbs: 1 (0.2)
     , $b
     ]
+  | tobytes
   );
 
 ```
