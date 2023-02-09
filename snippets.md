@@ -3,7 +3,7 @@ Snippets to put in fq `init.jq` etc.
 ```jq
 # xml plist to json
 # fq -L . -Rs 'include "dev/plist"; fromplist' file.plist
-def fromplist:
+def from_plist:
   def _f:
     ( . as [$n, $a, $c]
     | $c
@@ -22,7 +22,7 @@ def fromplist:
 ```
 
 ```jq
-# totar({filename: "a", data: "aaa"}, {filename: "b", data: "bbb"}) | tar
+# to_tar({filename: "a", data: "aaa"}, {filename: "b", data: "bbb"}) | tar
 def totar(g):
   def lpad($l; $n): [[range($l-length) | $n], .];
   def rpad($l; $n): [., [range($l-length) | $n]];
@@ -71,7 +71,7 @@ def totar(g):
 
 ```jq
 # "01:02:03.45" -> 3723.45
-def fromduration:
+def from_duration:
   ( reduce (split(":") | reverse[]) as $p (
       {m: 1, n: 0};
       ( .n = .n + ($p | tonumber) * .m
@@ -82,7 +82,7 @@ def fromduration:
   );
 
 # 3723.45 -> "01:02:03.45"
-def toduration:
+def to_duration:
   def intfloor: (. % (.+1));
   def intdiv($n): (. - (. % $n)) / $n;
   def pad($s): $s[length:] + .;
@@ -135,10 +135,12 @@ def xml_data_encode:
     );
   _f(_xml_entities);
 
+
+# NOTE: later version of jq has builtin support for xml
 # ["tag"] -> <tag/>
 # ["tag", {k: v, ...}] -> <tag k="v" .../>
 # ["tag", {k: v, ...}, [["tag", ...], "text", ...]] -> <tag k="v" ...><tag/> text...</tag>
-def toxml($indent; $nl):
+def to_xml($indent; $nl):
   def _f($d):
     def _attr: to_entries | map("\(.key)=\(.value | tostring | xml_entity_encode | tojson)") | join(" ");
     if .[2] then
@@ -159,7 +161,7 @@ def toxml: toxml("  ");
 ```jq
 # [[pixel, pixel, ...], ...] | tobmp
 # all rows needs to have same amount of pixels
-def tobmp:
+def to_bmp:
   def le16: [band(.; 255), band(bsr(.; 8); 255)];
   def le24: [band(.; 255), band(bsr(.; 8); 255), band(bsr(.; 16); 255)];
   def le32: [band(.; 255), band(bsr(.; 8); 255), band(bsr(.; 16); 255), band(bsr(.; 24); 255)];
@@ -213,43 +215,6 @@ def buffer_to_pixels($w):
   | chunk($w)
   | tobmp
   );
-```
-
-```jq
-# "01:09:55.76" -> 4195.76
-# 4195.76 -> "01:09:55.76"
-def duration:
-  def lpad($s; $w): ($s * ($w+1-length))[1:] + .;
-  def _string:
-    ( split(":")
-    | map(tonumber)
-    | reverse
-    | [foreach .[] as $n (0; . + 1; pow(60; .-1) * $n)]
-    # sum smallest to largest seem to improve precision
-    | sort
-    | reverse
-    | add
-    );
-  def _number:
-    if . == 0 then 0
-    else
-      [ ( [ (recurse(if . > 0 then intdiv(.; 60) else empty end) | . % 60)]
-        | reverse
-        | .[1:]
-        | map(tostring | lpad("0"; 2))
-        | join(":")
-        )
-        # ugly but float is not accurate enough
-      , ( tostring
-        | split(".")[1] // empty
-        | ".", .
-        )
-      ] | join("")
-    end;
-  if . | type == "string" then _string
-  elif . | type == "number" then _number
-  else error("expected string or number")
-  end;
 ```
 
 ```jq
