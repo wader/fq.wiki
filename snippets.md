@@ -23,6 +23,7 @@ def from_plist:
 
 ```jq
 # to_tar({filename: "a", data: "aaa"}, {filename: "b", data: "bbb"}) | tar
+# fq -L . 'include "tar"; to_tar(foreach grep_by(format=="jpeg") as $i (0; .+1; {filename: "image\(.).jpeg", data: $i}))' file | tar xv
 def to_tar(g):
   def lpad($l; $n): [[range($l-length) | $n], .];
   def rpad($l; $n): [., [range($l-length) | $n]];
