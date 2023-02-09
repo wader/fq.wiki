@@ -23,7 +23,7 @@ def from_plist:
 
 ```jq
 # to_tar({filename: "a", data: "aaa"}, {filename: "b", data: "bbb"}) | tar
-def totar(g):
+def to_tar(g):
   def lpad($l; $n): [[range($l-length) | $n], .];
   def rpad($l; $n): [., [range($l-length) | $n]];
   def header($filename; $b):
