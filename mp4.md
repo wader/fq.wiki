@@ -1,3 +1,106 @@
+Show edit lists and stts sums per track and also scale to seconds
+```jq
+#!/usr/bin/env fq -o decode_samples=false -d mp4 -f
+
+# TODO: esds, make fancy printer? shared?
+# TODO: handle -1 media_time
+# TODO: fragmented mp4
+
+# root
+#   moov
+#     mvhd (movie header)
+#     trak (track)
+#       mdia
+#         mdhd (media header)
+#         hdlr (handler?)
+#         minf
+#           stbl
+#             stsd (sample description)
+#       elst (edit list)
+
+( first(.boxes[] | select(.type == "moov")?)
+| first(.boxes[] | select(.type == "mvhd")?) as $mvhd
+| {
+    duration: $mvhd.duration,
+    time_scale: $mvhd.time_scale,
+    duration_s: ($mvhd.duration / $mvhd.time_scale),
+    tracks:
+      [ .boxes[]
+      | select(.type == "trak")
+      | first(.. | select(.type == "mdhd")?) as $mdhd
+      | first(.. | select(.type == "hdlr")?) as $hdlr
+      | first(.. | select(.type == "stsd")?) as $stsd
+      | first(.. | select(.type == "elst")?) as $elst
+      | first(.. | select(.type == "stts")?) as $stts
+      | ([$stts.entries[] | .count * .delta] | add) as $stts_sum
+      | {
+          component_type: $hdlr.component_subtype,
+          # the sample descriptors are handled as boxes by the mp4 decoder
+          data_format: $stsd.boxes[0].type,
+          media_scale: $mdhd.time_scale,
+          edit_list:
+            [ $elst.entries[]
+            | {
+                track_duration: .segment_duration,
+                media_time: .media_time,
+                track_duration_s: (.segment_duration / $mvhd.time_scale),
+                media_time_s: (.media_time / $mdhd.time_scale)
+              }
+            ],
+          stts: {
+            sum: $stts_sum,
+            sum_s: ($stts_sum / $mdhd.time_scale)
+          }
+        }
+      ]
+  }
+)
+```
+`./mp4time.jq file.mp4 `Will output something like
+```json
+{
+  "duration": 283057600,
+  "duration_s": 5897.033333333334,
+  "time_scale": 48000,
+  "tracks": [
+    {
+      "component_type": "vide",
+      "data_format": "avc1",
+      "edit_list": [
+        {
+          "media_time": 0,
+          "media_time_s": 0,
+          "track_duration": 283057600,
+          "track_duration_s": 5897.033333333334
+        }
+      ],
+      "media_scale": 600,
+      "stts": {
+        "sum": 3538220,
+        "sum_s": 5897.033333333334
+      }
+    },
+    {
+      "component_type": "soun",
+      "data_format": "mp4a",
+      "edit_list": [
+        {
+          "media_time": 2112,
+          "media_time_s": 0.044,
+          "track_duration": 283000563,
+          "track_duration_s": 5895.8450625
+        }
+      ],
+      "media_scale": 48000,
+      "stts": {
+        "sum": 283002880,
+        "sum_s": 5895.893333333333
+      }
+    }
+  ]
+}
+``` 
+
 Summary of mp4 tracks for list of mp4 files
 ```
 $ fq -n -d mp4 -o decode_samples=false '[inputs | {(input_filename): [grep_by(.type=="trak") | {s: (grep_by(.type=="mdhd") | .duration / .time_scale), comp: (grep_by(.type=="hdlr").component_subtype)}]}] | add' *.mp4
@@ -13,7 +116,7 @@ $ fq -n -d mp4 -o decode_samples=false '[inputs | {(input_filename): [grep_by(.t
     }
   ],
 ...
-``` 
+```
 
 Manual decode samples for a track assuming it only has one chunk as samples
 ```jq
