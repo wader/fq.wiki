@@ -1,5 +1,9 @@
 ```jq
 # Usage:
+# Put this code in avi.jq
+# -L . tells fq to look for include file in the correct diretory
+# 'include "avi"; ..." include avi.jq
+#
 # $ fq -o decode_samples=false -L . 'include "avi"; [avi_non_keyframes] | length' file.avi
 # 123
 
@@ -45,4 +49,5 @@ def avi_non_keyframes:
     .key_frame == false; # ix predicate
     .flags.key_frame == false # idx1 predicate
   );
+
 ```
