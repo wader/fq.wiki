@@ -4,9 +4,9 @@
 # -L . tells fq to look for include file in the correct diretory
 # 'include "avi"; ..." include avi.jq
 #
-# $ fq -o decode_samples=false -L . 'include "avi"; [avi_non_keyframes] | length' file.avi
+# $ fq -o decode_samples=false -o decode_extended_chunks=false -L . 'include "avi"; [avi_non_keyframes] | length' file.avi
 # 123
-# $ fq -o decode_samples=false -L . 'include "avi"; avi_non_keyframes.frame_nr' file.avi
+# $ fq -o decode_samples=false -o decode_extended_chunks=false -L . 'include "avi"; avi_non_keyframes.frame_nr' file.avi
 # 1
 # 123
 
