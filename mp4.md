@@ -27,26 +27,34 @@ Show edit lists and stts sums per track and also scale to seconds
     tracks:
       [ .boxes[]
       | select(.type == "trak")
+      | first(.. | select(.type == "tkhd")?) as $tkhd
       | first(.. | select(.type == "mdhd")?) as $mdhd
       | first(.. | select(.type == "hdlr")?) as $hdlr
       | first(.. | select(.type == "stsd")?) as $stsd
-      | first(.. | select(.type == "elst")?) as $elst
+      | (first(.. | select(.type == "elst")?) // null) as $elst
       | first(.. | select(.type == "stts")?) as $stts
       | ([$stts.entries[] | .count * .delta] | add) as $stts_sum
-      | {
-          component_type: $hdlr.component_subtype,
+      | { component_type: $hdlr.component_subtype,
+          duration: $tkhd.duration,
+          duration_s: ($tkhd.duration / $mvhd.time_scale),
+          media_duration: $mdhd.duration,
+          media_duration_s: ($mdhd.duration / $mdhd.time_scale),
           # the sample descriptors are handled as boxes by the mp4 decoder
           data_format: $stsd.boxes[0].type,
           media_scale: $mdhd.time_scale,
           edit_list:
-            [ $elst.entries[]
-            | {
-                track_duration: .segment_duration,
-                media_time: .media_time,
-                track_duration_s: (.segment_duration / $mvhd.time_scale),
-                media_time_s: (.media_time / $mdhd.time_scale)
-              }
-            ],
+            ( if $elst then
+                [ $elst.entries[]
+                | {
+                    track_duration: .segment_duration,
+                    media_time: .media_time,
+                    track_duration_s: (.segment_duration / $mvhd.time_scale),
+                    media_time_s: (.media_time / $mdhd.time_scale)
+                  }
+                ]
+              else null
+              end
+            ),
           stts: {
             sum: $stts_sum,
             sum_s: ($stts_sum / $mdhd.time_scale)
