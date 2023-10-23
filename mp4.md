@@ -20,8 +20,7 @@ Show edit lists and stts sums per track and also scale to seconds
 
 ( first(.boxes[] | select(.type == "moov")?)
 | first(.boxes[] | select(.type == "mvhd")?) as $mvhd
-| {
-    duration: $mvhd.duration,
+| { duration: $mvhd.duration,
     time_scale: $mvhd.time_scale,
     duration_s: ($mvhd.duration / $mvhd.time_scale),
     tracks:
@@ -45,8 +44,7 @@ Show edit lists and stts sums per track and also scale to seconds
           edit_list:
             ( if $elst then
                 [ $elst.entries[]
-                | {
-                    track_duration: .segment_duration,
+                | { track_duration: .segment_duration,
                     media_time: .media_time,
                     track_duration_s: (.segment_duration / $mvhd.time_scale),
                     media_time_s: (.media_time / $mdhd.time_scale)
@@ -55,10 +53,10 @@ Show edit lists and stts sums per track and also scale to seconds
               else null
               end
             ),
-          stts: {
-            sum: $stts_sum,
-            sum_s: ($stts_sum / $mdhd.time_scale)
-          }
+          stts:
+            { sum: $stts_sum,
+              sum_s: ($stts_sum / $mdhd.time_scale)
+            }
         }
       ]
   }
