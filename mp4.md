@@ -65,42 +65,50 @@ Show edit lists and stts sums per track and also scale to seconds
 `./mp4time.jq file.mp4 `Will output something like
 ```json
 {
-  "duration": 283057600,
-  "duration_s": 5897.033333333334,
-  "time_scale": 48000,
+  "duration": 880128,
+  "duration_s": 880.128,
+  "time_scale": 1000,
   "tracks": [
     {
       "component_type": "vide",
       "data_format": "avc1",
+      "duration": 880113,
+      "duration_s": 880.113,
       "edit_list": [
         {
-          "media_time": 0,
-          "media_time_s": 0,
-          "track_duration": 283057600,
-          "track_duration_s": 5897.033333333334
+          "media_time": 6006,
+          "media_time_s": 0.06673333333333334,
+          "track_duration": 880113,
+          "track_duration_s": 880.113
         }
       ],
-      "media_scale": 600,
+      "media_duration": 79210131,
+      "media_duration_s": 880.1125666666667,
+      "media_scale": 90000,
       "stts": {
-        "sum": 3538220,
-        "sum_s": 5897.033333333334
+        "sum": 79210131,
+        "sum_s": 880.1125666666667
       }
     },
     {
       "component_type": "soun",
       "data_format": "mp4a",
+      "duration": 880128,
+      "duration_s": 880.128,
       "edit_list": [
         {
-          "media_time": 2112,
-          "media_time_s": 0.044,
-          "track_duration": 283000563,
-          "track_duration_s": 5895.8450625
+          "media_time": 1024,
+          "media_time_s": 0.021333333333333333,
+          "track_duration": 880128,
+          "track_duration_s": 880.128
         }
       ],
+      "media_duration": 42246144,
+      "media_duration_s": 880.128,
       "media_scale": 48000,
       "stts": {
-        "sum": 283002880,
-        "sum_s": 5895.893333333333
+        "sum": 42247168,
+        "sum_s": 880.1493333333333
       }
     }
   ]
