@@ -120,6 +120,7 @@ def _xml_entities:
     "'": "&apos;"
   };
 
+# NOTE: later version of fq has builtin support for xml
 def xml_entity_encode:
   def _f($t):
     gsub(
@@ -137,7 +138,6 @@ def xml_data_encode:
   _f(_xml_entities);
 
 
-# NOTE: later version of jq has builtin support for xml
 # ["tag"] -> <tag/>
 # ["tag", {k: v, ...}] -> <tag k="v" .../>
 # ["tag", {k: v, ...}, [["tag", ...], "text", ...]] -> <tag k="v" ...><tag/> text...</tag>
